@@ -21,5 +21,31 @@ router.post('/', auth('owner'), async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 });
+// Search and filter properties (public, approved only)
+router.get('/', async (req, res) => {
+  try {
+    const { listing_type, property_type, location, min_price, max_price, rooms, sort } = req.query;
+    const filter = { approval_status: 'approved' };
 
+    if (listing_type) filter.listing_type = listing_type;
+    if (property_type) filter.property_type = property_type;
+    if (rooms) filter.rooms = Number(rooms);
+    if (location) {
+      const safe = location.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      filter.location = new RegExp(safe, 'i');
+    }
+    if (min_price || max_price) {
+      filter.price = {};
+      if (min_price) filter.price.$gte = Number(min_price);
+      if (max_price) filter.price.$lte = Number(max_price);
+    }
+
+    const sorts = { price_low: { price: 1 }, price_high: { price: -1 }, popular: { views: -1 } };
+    const properties = await Property.find(filter).sort(sorts[sort] || { createdAt: -1 });
+
+    res.json({ count: properties.length, properties });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
 module.exports = router;
