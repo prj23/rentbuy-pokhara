@@ -4,6 +4,9 @@ const propertySchema = new mongoose.Schema(
   {
     owner_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Owner', required: true },
     title: { type: String, required: true },
+        description: String,
+    deposit_amount: Number,
+    images: [String],
     listing_type: { type: String, enum: ['rent', 'sale'], required: true },
     property_type: { type: String, enum: ['room', 'flat', 'house', 'land'], required: true },
     price: { type: Number, required: true },
